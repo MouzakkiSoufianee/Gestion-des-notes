@@ -1,9 +1,519 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
     <head>
         <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{% block title %}Gestion de Notes{% endblock %} - Système Scolaire</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>🎓</text></svg>">
+        
+        {# Global Styles #}
+        <style>
+            :root {
+                --primary: #2563eb;
+                --primary-dark: #1e40af;
+                --success: #16a34a;
+                --danger: #dc2626;
+                --warning: #ea580c;
+                --info: #0891b2;
+                --light: #f9fafb;
+                --dark: #1f2937;
+                --gray: #6b7280;
+                --border: #e5e7eb;
+                --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+                --shadow-lg: 0 10px 15px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.05);
+            }
+
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            html, body {
+                height: 100%;
+            }
+
+            body {
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', sans-serif;
+                background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+                color: var(--dark);
+                line-height: 1.6;
+                display: flex;
+                flex-direction: column;
+            }
+
+            /* Navigation Bar */
+            nav {
+                background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+                color: white;
+                padding: 0;
+                box-shadow: var(--shadow-lg);
+                position: sticky;
+                top: 0;
+                z-index: 1000;
+            }
+
+            nav .nav-container {
+                max-width: 1400px;
+                margin: 0 auto;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 0 20px;
+                flex-wrap: wrap;
+                gap: 20px;
+            }
+
+            nav .logo {
+                font-size: 26px;
+                font-weight: 700;
+                padding: 15px 0;
+                background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+                letter-spacing: -0.5px;
+            }
+
+            nav ul {
+                list-style: none;
+                display: flex;
+                gap: 0;
+                flex-wrap: wrap;
+            }
+
+            nav ul li a {
+                color: #e5e7eb;
+                text-decoration: none;
+                padding: 20px 18px;
+                display: block;
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                font-weight: 500;
+                font-size: 14px;
+                border-bottom: 3px solid transparent;
+            }
+
+            nav ul li a:hover {
+                background: rgba(255, 255, 255, 0.1);
+                color: white;
+                border-bottom-color: var(--primary);
+            }
+
+            nav ul li a.active {
+                background: rgba(59, 130, 246, 0.1);
+                color: #3b82f6;
+                border-bottom-color: #3b82f6;
+            }
+
+            /* Main Content */
+            main {
+                flex: 1;
+                padding: 30px 20px;
+                max-width: 1400px;
+                margin: 0 auto;
+                width: 100%;
+            }
+
+            .container {
+                width: 100%;
+            }
+
+            /* Headings */
+            h1, h2, h3, h4, h5, h6 {
+                font-weight: 700;
+                color: var(--dark);
+                margin-bottom: 15px;
+                letter-spacing: -0.5px;
+            }
+
+            h1 { font-size: 32px; }
+            h2 { font-size: 24px; margin-top: 20px; }
+            h3 { font-size: 20px; }
+            h4 { font-size: 18px; }
+
+            /* Cards */
+            .card {
+                background: white;
+                border-radius: 10px;
+                box-shadow: var(--shadow);
+                overflow: hidden;
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                border: 1px solid var(--border);
+            }
+
+            .card:hover {
+                box-shadow: var(--shadow-lg);
+                transform: translateY(-2px);
+            }
+
+            .card-header {
+                background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+                padding: 20px;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .card-header h2 {
+                margin: 0;
+                font-size: 20px;
+            }
+
+            .card-body {
+                padding: 25px;
+            }
+
+            .card-footer {
+                padding: 15px 25px;
+                background: #f9fafb;
+                border-top: 1px solid var(--border);
+            }
+
+            /* Buttons */
+            .btn {
+                display: inline-block;
+                padding: 10px 20px;
+                text-decoration: none;
+                border-radius: 6px;
+                font-weight: 600;
+                font-size: 14px;
+                border: none;
+                cursor: pointer;
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                text-align: center;
+                white-space: nowrap;
+            }
+
+            .btn:hover {
+                transform: translateY(-2px);
+                box-shadow: var(--shadow-lg);
+            }
+
+            .btn-primary {
+                background: linear-gradient(135deg, var(--primary), #7c3aed);
+                color: white;
+            }
+
+            .btn-primary:hover {
+                background: linear-gradient(135deg, var(--primary-dark), #6d28d9);
+            }
+
+            .btn-secondary {
+                background: #e5e7eb;
+                color: var(--dark);
+            }
+
+            .btn-secondary:hover {
+                background: #d1d5db;
+            }
+
+            .btn-danger {
+                background: linear-gradient(135deg, var(--danger), #991b1b);
+                color: white;
+            }
+
+            .btn-danger:hover {
+                background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+            }
+
+            .btn-success {
+                background: linear-gradient(135deg, var(--success), #15803d);
+                color: white;
+            }
+
+            .btn-success:hover {
+                background: linear-gradient(135deg, #22c55e, #166534);
+            }
+
+            .btn-warning {
+                background: linear-gradient(135deg, #f97316, #ea580c);
+                color: white;
+            }
+
+            .btn-warning:hover {
+                background: linear-gradient(135deg, #fb923c, #c2410c);
+            }
+
+            .btn-info {
+                background: linear-gradient(135deg, var(--info), #0e7490);
+                color: white;
+            }
+
+            .btn-info:hover {
+                background: linear-gradient(135deg, #06b6d4, #0c4a6e);
+            }
+
+            .btn-sm {
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+
+            .btn-group {
+                display: flex;
+                gap: 10px;
+                flex-wrap: wrap;
+                margin-top: 15px;
+            }
+
+            /* Forms */
+            .form-group {
+                margin-bottom: 20px;
+            }
+
+            label {
+                display: block;
+                margin-bottom: 8px;
+                font-weight: 600;
+                color: var(--dark);
+                font-size: 14px;
+            }
+
+            input[type="text"],
+            input[type="email"],
+            input[type="password"],
+            input[type="number"],
+            textarea,
+            select {
+                width: 100%;
+                padding: 10px 12px;
+                border: 1px solid var(--border);
+                border-radius: 6px;
+                font-size: 14px;
+                font-family: inherit;
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                background: white;
+            }
+
+            input[type="text"]:focus,
+            input[type="email"]:focus,
+            input[type="password"]:focus,
+            input[type="number"]:focus,
+            textarea:focus,
+            select:focus {
+                outline: none;
+                border-color: var(--primary);
+                box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+                background: white;
+            }
+
+            textarea {
+                resize: vertical;
+                min-height: 120px;
+            }
+
+            /* Tables */
+            .table {
+                width: 100%;
+                border-collapse: collapse;
+                background: white;
+                border-radius: 8px;
+                overflow: hidden;
+            }
+
+            .table thead {
+                background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+                border-bottom: 2px solid var(--border);
+            }
+
+            .table th {
+                padding: 15px;
+                text-align: left;
+                color: var(--dark);
+                font-weight: 700;
+                font-size: 13px;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+
+            .table td {
+                padding: 15px;
+                border-bottom: 1px solid var(--border);
+                color: #6b7280;
+            }
+
+            .table tbody tr {
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+
+            .table tbody tr:hover {
+                background: #f9fafb;
+            }
+
+            .table tbody tr:last-child td {
+                border-bottom: none;
+            }
+
+            /* Alerts */
+            .alert {
+                padding: 15px 20px;
+                border-radius: 6px;
+                margin-bottom: 20px;
+                border-left: 4px solid;
+                font-size: 14px;
+            }
+
+            .alert-success {
+                background: #dcfce7;
+                color: #166534;
+                border-left-color: var(--success);
+            }
+
+            .alert-danger {
+                background: #fee2e2;
+                color: #991b1b;
+                border-left-color: var(--danger);
+            }
+
+            .alert-warning {
+                background: #fed7aa;
+                color: #9a3412;
+                border-left-color: var(--warning);
+            }
+
+            .alert-info {
+                background: #cffafe;
+                color: #0e7490;
+                border-left-color: var(--info);
+            }
+
+            /* Badges */
+            .badge {
+                display: inline-block;
+                padding: 4px 10px;
+                border-radius: 20px;
+                font-size: 12px;
+                font-weight: 600;
+                background: #e5e7eb;
+                color: var(--dark);
+            }
+
+            /* Grid Cards */
+            .cards {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+                gap: 25px;
+                margin-bottom: 30px;
+            }
+
+            .card {
+                background: white;
+                border-radius: 10px;
+                overflow: hidden;
+                box-shadow: var(--shadow);
+                border: 1px solid var(--border);
+                display: flex;
+                flex-direction: column;
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+
+            .card:hover {
+                box-shadow: var(--shadow-lg);
+                transform: translateY(-4px);
+            }
+
+            .card-icon {
+                font-size: 48px;
+                padding: 20px;
+                text-align: center;
+            }
+
+            .card h2 {
+                font-size: 18px;
+                margin: 0 20px 10px;
+                color: var(--dark);
+            }
+
+            .card p {
+                color: #6b7280;
+                margin: 0 20px 20px;
+                font-size: 14px;
+                flex: 1;
+            }
+
+            /* Footer */
+            footer {
+                background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+                color: white;
+                text-align: center;
+                padding: 30px 20px;
+                margin-top: auto;
+                border-top: 1px solid var(--border);
+            }
+
+            footer p {
+                margin: 0;
+                font-size: 14px;
+                opacity: 0.8;
+            }
+
+            /* Actions */
+            .actions {
+                display: flex;
+                gap: 10px;
+                flex-wrap: wrap;
+                margin: 20px 0;
+            }
+
+            /* Responsive */
+            @media (max-width: 768px) {
+                nav .nav-container {
+                    flex-direction: column;
+                    gap: 15px;
+                }
+
+                nav ul {
+                    justify-content: center;
+                    width: 100%;
+                }
+
+                nav ul li a {
+                    padding: 15px 12px;
+                    font-size: 13px;
+                }
+
+                main {
+                    padding: 20px 15px;
+                }
+
+                h1 { font-size: 24px; }
+                h2 { font-size: 20px; }
+
+                .cards {
+                    grid-template-columns: 1fr;
+                }
+
+                .card-body {
+                    padding: 20px;
+                }
+
+                .btn {
+                    padding: 10px 15px;
+                    font-size: 13px;
+                }
+
+                .table {
+                    font-size: 13px;
+                }
+
+                .table th, .table td {
+                    padding: 10px;
+                }
+            }
+
+            /* Print Styles */
+            @media print {
+                nav, footer {
+                    display: none;
+                }
+
+                body {
+                    background: white;
+                }
+
+                .btn-group {
+                    display: none;
+                }
+            }
+        </style>
+        
         {% block stylesheets %}
         {% endblock %}
 
@@ -12,6 +522,46 @@
         {% endblock %}
     </head>
     <body>
-        {% block body %}{% endblock %}
+        {# Navigation Menu #}
+        <nav>
+            <div class="nav-container">
+                <div class="logo">🎓 Gestion de Notes</div>
+                {% if app.user %}
+                    <ul>
+                        <li><a href="{{ path('app_home') }}">🏠 Accueil</a></li>
+                        <li><a href="{{ path('app_student_index') }}">👥 Étudiants</a></li>
+                        <li><a href="{{ path('app_subject_index') }}">📚 Matières</a></li>
+                        <li><a href="{{ path('app_grade_index') }}">📝 Notes</a></li>
+                        <li><a href="{{ path('app_profile') }}">🔒 Profil</a></li>
+                    </ul>
+                    <div style="display: flex; align-items: center; gap: 15px; color: white;">
+                        <span style="font-size: 14px;">👤 {{ app.user.name ?: app.user.email }}</span>
+                        <a href="{{ path('app_logout') }}" class="btn btn-danger btn-sm" style="margin: 0; padding: 8px 15px;">
+                            🚪 Déconnexion
+                        </a>
+                    </div>
+                {% else %}
+                    <ul style="flex: 1;"></ul>
+                    <div style="display: flex; gap: 10px;">
+                        <a href="{{ path('app_login') }}" class="btn btn-primary btn-sm" style="margin: 0;">
+                            Connexion
+                        </a>
+                        <a href="{{ path('app_signup') }}" class="btn btn-secondary btn-sm" style="margin: 0;">
+                            Inscription
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </nav>
+
+        {# Main Content #}
+        <main>
+            {% block body %}{% endblock %}
+        </main>
+
+        {# Footer #}
+        <footer>
+            <p>&copy; {{ 'now'|date('Y') }} Système de Gestion de Notes - Projet Scolaire</p>
+        </footer>
     </body>
 </html>

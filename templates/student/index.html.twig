@@ -1,0 +1,67 @@
+{# Template: List of all students #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Liste des étudiants{% endblock %}
+
+{% block body %}
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h1>👥 Gestion des Étudiants</h1>
+        <a href="{{ path('app_student_new') }}" class="btn btn-primary">
+            ➕ Ajouter un étudiant
+        </a>
+    </div>
+
+    {# Flash messages (success/error notifications) #}
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success">
+            ✅ {{ message }}
+        </div>
+    {% endfor %}
+
+    {% if students|length > 0 %}
+        <div class="card">
+            <div class="card-header">
+                <h2>{{ students|length }} Étudiant(s)</h2>
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>CNE</th>
+                        <th>Prénom</th>
+                        <th>Nom</th>
+                        <th>Classe</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td><strong>{{ student.cne }}</strong></td>
+                        <td>{{ student.firstName }}</td>
+                        <td>{{ student.lastName }}</td>
+                        <td><span class="badge">{{ student.className }}</span></td>
+                        <td style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <a href="{{ path('app_student_show', {'id': student.id}) }}" class="btn btn-info btn-sm">
+                                👁️ Voir
+                            </a>
+                            <a href="{{ path('app_student_edit', {'id': student.id}) }}" class="btn btn-warning btn-sm">
+                                ✏️ Modifier
+                            </a>
+                            <form method="post" action="{{ path('app_student_delete', {'id': student.id}) }}" style="display:inline;" onsubmit="return confirm('Êtes-vous sûr ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ student.id) }}">
+                                <button type="submit" class="btn btn-danger btn-sm">🗑️ Supprimer</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            ℹ️ Aucun étudiant trouvé. <a href="{{ path('app_student_new') }}" class="btn btn-primary btn-sm" style="display: inline-block; margin-left: 10px;">Ajouter le premier</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

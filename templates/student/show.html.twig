@@ -1,0 +1,107 @@
+{# Template: Show student details #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails de l'étudiant{% endblock %}
+
+{% block body %}
+<div class="container">
+    <h1>👤 Détails de l'étudiant</h1>
+
+    <div class="card">
+        <div class="card-body">
+            <table class="details-table">
+                <tr>
+                    <th>CNE:</th>
+                    <td>{{ student.cne }}</td>
+                </tr>
+                <tr>
+                    <th>Prénom:</th>
+                    <td>{{ student.firstName }}</td>
+                </tr>
+                <tr>
+                    <th>Nom:</th>
+                    <td>{{ student.lastName }}</td>
+                </tr>
+                <tr>
+                    <th>Classe:</th>
+                    <td>{{ student.className }}</td>
+                </tr>
+                <tr>
+                    <th>Nombre de notes:</th>
+                    <td>{{ student.grades|length }}</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="actions">
+        <a href="{{ path('app_student_edit', {'id': student.id}) }}" class="btn btn-warning">
+            ✏️ Modifier
+        </a>
+        <a href="{{ path('app_student_index') }}" class="btn btn-secondary">
+            ⬅️ Retour à la liste
+        </a>
+        <a href="{{ path('app_bulletin', {'id': student.id}) }}" class="btn btn-info">
+            📄 Voir le bulletin
+        </a>
+    </div>
+
+    {% if student.grades|length > 0 %}
+        <div class="card" style="margin-top: 30px;">
+            <div class="card-header">
+                <h2>📊 Notes de l'étudiant</h2>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Matière</th>
+                            <th>Coefficient</th>
+                            <th>Note</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for grade in student.grades %}
+                        <tr>
+                            <td>{{ grade.subject.name }}</td>
+                            <td>{{ grade.subject.coefficient }}</td>
+                            <td><strong>{{ grade.value }}/20</strong></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <div class="alert alert-info" style="margin-top: 20px;">
+            ℹ️ Cet étudiant n'a pas encore de notes.
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+    .card { background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-top: 20px; overflow: hidden; }
+    .card-header { background: #f8f9fa; padding: 15px 20px; border-bottom: 1px solid #ddd; }
+    .card-header h2 { margin: 0; font-size: 18px; color: #333; }
+    .card-body { padding: 20px; }
+    .details-table { width: 100%; }
+    .details-table th { text-align: left; padding: 12px 20px 12px 0; color: #666; font-weight: normal; width: 200px; }
+    .details-table td { padding: 12px 0; font-weight: bold; color: #333; }
+    .details-table tr { border-bottom: 1px solid #f0f0f0; }
+    .details-table tr:last-child { border-bottom: none; }
+    .actions { margin-top: 30px; display: flex; gap: 10px; }
+    .btn { padding: 10px 20px; text-decoration: none; border-radius: 4px; border: none; cursor: pointer; font-size: 14px; display: inline-block; }
+    .btn-warning { background: #ffc107; color: #333; }
+    .btn-secondary { background: #6c757d; color: white; }
+    .btn-info { background: #17a2b8; color: white; }
+    .btn:hover { opacity: 0.9; }
+    .table { width: 100%; border-collapse: collapse; }
+    .table th, .table td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+    .table th { background: #f8f9fa; font-weight: bold; color: #333; }
+    .table tbody tr:hover { background: #f5f5f5; }
+    .alert { padding: 15px; border-radius: 4px; }
+    .alert-info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+    h1 { color: #333; margin-bottom: 20px; }
+</style>
+{% endblock %}

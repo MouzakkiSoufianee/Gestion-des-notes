@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Bulletin de {{ student.fullName }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .bulletin-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #007bff;
+        }
+
+        .bulletin-header h1 {
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .student-info {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .info-box {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 12px;
+        }
+
+        .info-box strong {
+            display: block;
+            margin-bottom: 5px;
+            color: #007bff;
+        }
+
+        .grades-section {
+            margin-bottom: 30px;
+        }
+
+        .grades-section h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        table thead {
+            background: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        table th {
+            padding: 10px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        table td {
+            padding: 10px;
+            border-bottom: 1px solid #dee2e6;
+            font-size: 12px;
+        }
+
+        .grade-value {
+            font-weight: 600;
+            color: #007bff;
+        }
+
+        .average-section {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            border: 1px solid #dee2e6;
+        }
+
+        .average-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .card-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        .appreciation-badge {
+            display: inline-block;
+            padding: 8px 12px;
+            border-radius: 4px;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #dee2e6;
+            font-size: 11px;
+            color: #666;
+        }
+
+        .date {
+            text-align: right;
+            font-size: 11px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="date">
+        Généré le: {{ "now"|date('d/m/Y H:i') }}
+    </div>
+
+    <div class="bulletin-header">
+        <h1>📄 Bulletin de Notes</h1>
+        <div class="student-info">
+            <div class="info-box">
+                <strong>Étudiant</strong>
+                {{ student.fullName }}
+            </div>
+            <div class="info-box">
+                <strong>CNE</strong>
+                {{ student.cne }}
+            </div>
+            <div class="info-box">
+                <strong>Classe</strong>
+                {{ student.className }}
+            </div>
+        </div>
+    </div>
+
+    <div class="grades-section">
+        <h2>Détail des Notes</h2>
+        {% if grades is empty %}
+            <p>Aucune note enregistrée</p>
+        {% else %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Matière</th>
+                        <th>Note</th>
+                        <th>Coefficient</th>
+                        <th>Pondérée</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% set totalWeighted = 0 %}
+                    {% set totalCoefficient = 0 %}
+                    
+                    {% for grade in grades %}
+                        {% set weighted = grade.value * grade.subject.coefficient %}
+                        {% set totalWeighted = totalWeighted + weighted %}
+                        {% set totalCoefficient = totalCoefficient + grade.subject.coefficient %}
+                        
+                        <tr>
+                            <td><strong>{{ grade.subject.name }}</strong></td>
+                            <td class="grade-value">{{ grade.value|round(2) }}/20</td>
+                            <td>{{ grade.subject.coefficient }}</td>
+                            <td>{{ (grade.value * grade.subject.coefficient)|round(2) }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+
+    {% if average is not null %}
+        <div class="average-section">
+            <div class="card">
+                <div class="average-value" style="color: {{ color }}">
+                    {{ average|round(2) }}/20
+                </div>
+                <div class="card-label">Moyenne Pondérée</div>
+            </div>
+
+            <div class="card">
+                <div class="card-label">Appréciation</div>
+                <div class="appreciation-badge" style="background-color: {{ color }};margin-top: 10px;">
+                    {{ appreciation }}
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-label" style="margin-bottom: 10px;">Statistiques</div>
+                <div style="font-size: 14px; font-weight: 600;">
+                    <div>{{ grades|length }} Matières</div>
+                    <div style="margin-top: 5px;">Coef: {{ totalCoefficient }}</div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="footer">
+        <p>Système de Gestion de Notes - École</p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,65 @@
+{# Template: List of all subjects #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Liste des matières{% endblock %}
+
+{% block body %}
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h1>📚 Gestion des Matières</h1>
+        <a href="{{ path('app_subject_new') }}" class="btn btn-primary">
+            ➕ Ajouter une matière
+        </a>
+    </div>
+
+    {# Flash messages (success/error notifications) #}
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success">
+            ✅ {{ message }}
+        </div>
+    {% endfor %}
+
+    {% if subjects|length > 0 %}
+        <div class="card">
+            <div class="card-header">
+                <h2>{{ subjects|length }} Matière(s)</h2>
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Coefficient</th>
+                        <th>Notes</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for subject in subjects %}
+                    <tr>
+                        <td><strong>{{ subject.name }}</strong></td>
+                        <td><span class="badge">Coef: {{ subject.coefficient }}</span></td>
+                        <td>{{ subject.grades|length }} note(s)</td>
+                        <td style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <a href="{{ path('app_subject_show', {'id': subject.id}) }}" class="btn btn-info btn-sm">
+                                👁️ Voir
+                            </a>
+                            <a href="{{ path('app_subject_edit', {'id': subject.id}) }}" class="btn btn-warning btn-sm">
+                                ✏️ Modifier
+                            </a>
+                            <form method="post" action="{{ path('app_subject_delete', {'id': subject.id}) }}" style="display:inline;" onsubmit="return confirm('Êtes-vous sûr ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ subject.id) }}">
+                                <button type="submit" class="btn btn-danger btn-sm">🗑️ Supprimer</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            ℹ️ Aucune matière trouvée. <a href="{{ path('app_subject_new') }}" class="btn btn-primary btn-sm" style="display: inline-block; margin-left: 10px;">Ajouter la première</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
